@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CWRU Game Checkout System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    </style>
+</head>
+<body class="bg-stone-50 text-gray-800">
+
+    <main class="container mx-auto px-4 py-8 md:py-16">
+
+        <header class="text-center mb-12 md:mb-16">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/b/bb/Case_Western_Reserve_Spartans_primary_logo.svg/1200px-Case_Western_Reserve_Spartans_primary_logo.svg.png" alt="CWRU Game Zone Logo" class="w-24 h-auto mx-auto mb-4">
+            <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-2">CWRU Game Zone Checkout</h1>
+            <p class="text-lg md:text-xl text-gray-600">Track and manage games with ease.</p>
+        </header>
+
+        <section id="checkout-form" class="bg-white p-6 md:p-8 rounded-lg shadow-lg border border-stone-200 mb-12 md:mb-16">
+            <h2 class="text-2xl font-bold mb-6">New Game Session</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-end">
+                <div>
+                    <label for="studentId" class="block text-sm font-medium text-gray-700">Student ID</label>
+                    <input type="text" id="studentId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border">
+                </div>
+                <div>
+                    <label for="gameName" class="block text-sm font-medium text-gray-700">Game Name</label>
+                    <select id="gameName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border bg-white">
+                        <!-- Games will be populated here by JavaScript -->
+                    </select>
+                </div>
+                <button id="checkinBtn" class="w-full md:w-auto px-6 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 transition-colors">Check In</button>
+            </div>
+        </section>
+
+        <section id="active-sessions" class="mb-12 md:mb-16">
+            <h2 class="text-2xl font-bold mb-6">Active Sessions</h2>
+            <div class="bg-white rounded-lg shadow-lg border border-stone-200 overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-stone-100">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Game Name</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-in Time</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionTableBody" class="bg-white divide-y divide-gray-200">
+                        
+                    </tbody>
+                </table>
+            </div>
+            <div id="noActiveSessionsMessage" class="text-center text-gray-500 mt-8 hidden">
+                <p>No games are currently checked out.</p>
+            </div>
+        </section>
+        
+        <section id="waitlist" class="mb-12 md:mb-16">
+            <h2 class="text-2xl font-bold mb-6">Waitlist</h2>
+            <div class="bg-white rounded-lg shadow-lg border border-stone-200 overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-stone-100">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Game Name</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waitlist Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waitlistTableBody" class="bg-white divide-y divide-gray-200">
+                        
+                    </tbody>
+                </table>
+            </div>
+            <div id="noWaitlistMessage" class="text-center text-gray-500 mt-8 hidden">
+                <p>The waitlist is currently empty.</p>
+            </div>
+        </section>
+
+        <section id="session-history">
+            <h2 class="text-2xl font-bold mb-6">Session History</h2>
+            <div class="bg-white rounded-lg shadow-lg border border-stone-200 overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-stone-100">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Game Name</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-in Time</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-out Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="bg-white divide-y divide-gray-200">
+                        
+                    </tbody>
+                </table>
+            </div>
+            <div id="noHistoryMessage" class="text-center text-gray-500 mt-8 hidden">
+                <p>No past sessions to display.</p>
+            </div>
+        </section>
+
+        <!-- Custom Modal for Session Summary -->
+        <div id="summaryModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white p-8 rounded-lg shadow-2xl max-w-sm w-full">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-gray-900">Session Summary</h3>
+                    <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                <div id="modalContent" class="text-gray-700 leading-relaxed">
+                    <!-- Dynamic content will be injected here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Custom Modal for Waitlist Notifications -->
+        <div id="waitlistModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white p-8 rounded-lg shadow-2xl max-w-sm w-full text-center">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Waitlist Notification</h3>
+                <p id="waitlistMessage" class="text-gray-700 mb-6"></p>
+                <button id="closeWaitlistModalBtn" class="px-6 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 transition-colors">OK</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const studentIdInput = document.getElementById('studentId');
+            const gameNameSelect = document.getElementById('gameName');
+            const checkinBtn = document.getElementById('checkinBtn');
+            const sessionTableBody = document.getElementById('sessionTableBody');
+            const waitlistTableBody = document.getElementById('waitlistTableBody');
+            const historyTableBody = document.getElementById('historyTableBody');
+            const noActiveSessionsMessage = document.getElementById('noActiveSessionsMessage');
+            const noWaitlistMessage = document.getElementById('noWaitlistMessage');
+            const noHistoryMessage = document.getElementById('noHistoryMessage');
+            const summaryModal = document.getElementById('summaryModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalContent = document.getElementById('modalContent');
+            const waitlistModal = document.getElementById('waitlistModal');
+            const waitlistMessage = document.getElementById('waitlistMessage');
+            const closeWaitlistModalBtn = document.getElementById('closeWaitlistModalBtn');
+
+            const gameDefinitions = {
+                "Ping Pong": 2,
+                "Pool": 1,
+                "Skew Ball": 1,
+                "Star Wars": 1,
+                "UNO": 2,
+                "Catan": 1
+            };
+            
+            let sessions = JSON.parse(localStorage.getItem('gameSessions')) || [];
+            let gameHistory = JSON.parse(localStorage.getItem('gameHistory')) || [];
+            let waitlist = JSON.parse(localStorage.getItem('gameWaitlist')) || [];
+            let gameInstances = JSON.parse(localStorage.getItem('gameInstances')) || { ...gameDefinitions };
+
+            const saveSessions = () => {
+                localStorage.setItem('gameSessions', JSON.stringify(sessions));
+            };
+
+            const saveHistory = () => {
+                localStorage.setItem('gameHistory', JSON.stringify(gameHistory));
+            };
+
+            const saveWaitlist = () => {
+                localStorage.setItem('gameWaitlist', JSON.stringify(waitlist));
+            };
+            
+            const saveGameInstances = () => {
+                localStorage.setItem('gameInstances', JSON.stringify(gameInstances));
+            };
+
+            const populateGameSelect = () => {
+                Object.keys(gameDefinitions).forEach(game => {
+                    const option = document.createElement('option');
+                    option.value = game;
+                    option.textContent = `${game} (${gameInstances[game] || 0} available)`;
+                    gameNameSelect.appendChild(option);
+                });
+            };
+
+            const updateGameSelect = () => {
+                gameNameSelect.innerHTML = '';
+                populateGameSelect();
+            };
+
+            const renderSessions = () => {
+                sessionTableBody.innerHTML = '';
+                if (sessions.length === 0) {
+                    noActiveSessionsMessage.classList.remove('hidden');
+                } else {
+                    noActiveSessionsMessage.classList.add('hidden');
+                    sessions.forEach((session, index) => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50';
+                        const checkinTime = new Date(session.checkInTime).toLocaleString();
+                        
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${session.studentId}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${session.gameName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${checkinTime}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button data-index="${index}" class="checkout-btn text-red-600 hover:text-red-900 font-semibold">Check Out</button>
+                            </td>
+                        `;
+                        sessionTableBody.appendChild(row);
+                    });
+                }
+            };
+
+            const renderWaitlist = () => {
+                waitlistTableBody.innerHTML = '';
+                if (waitlist.length === 0) {
+                    noWaitlistMessage.classList.remove('hidden');
+                } else {
+                    noWaitlistMessage.classList.add('hidden');
+                    waitlist.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50';
+                        const waitlistTime = new Date(item.waitlistTime).toLocaleString();
+                        
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.studentId}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.gameName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${waitlistTime}</td>
+                        `;
+                        waitlistTableBody.appendChild(row);
+                    });
+                }
+            };
+            
+            const renderHistory = () => {
+                historyTableBody.innerHTML = '';
+                if (gameHistory.length === 0) {
+                    noHistoryMessage.classList.remove('hidden');
+                } else {
+                    noHistoryMessage.classList.add('hidden');
+                    gameHistory.forEach(session => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50';
+                        const checkinTime = new Date(session.checkInTime).toLocaleString();
+                        const checkoutTime = new Date(session.checkOutTime).toLocaleString();
+                        
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${session.studentId}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${session.gameName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${checkinTime}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${session.duration} min</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${checkoutTime}</td>
+                        `;
+                        historyTableBody.appendChild(row);
+                    });
+                }
+            };
+
+            const handleCheckin = () => {
+                const studentId = studentIdInput.value.trim();
+                const gameName = gameNameSelect.value;
+                
+                if (!studentId || !gameName) {
+                    return;
+                }
+
+                if (gameInstances[gameName] > 0) {
+                    // Game is available, check it out
+                    gameInstances[gameName]--;
+                    const newSession = {
+                        studentId: studentId,
+                        gameName: gameName,
+                        checkInTime: new Date().toISOString()
+                    };
+                    sessions.push(newSession);
+                } else {
+                    // Game is not available, add to waitlist
+                    const waitlistItem = {
+                        studentId: studentId,
+                        gameName: gameName,
+                        waitlistTime: new Date().toISOString()
+                    };
+                    waitlist.push(waitlistItem);
+                    waitlistMessage.textContent = `A game is currently unavailable. Student ID ${studentId} has been added to the waitlist for ${gameName}.`;
+                    waitlistModal.classList.remove('hidden');
+                }
+                studentIdInput.value = '';
+                
+                saveGameInstances();
+                saveSessions();
+                saveWaitlist();
+                renderSessions();
+                renderWaitlist();
+                updateGameSelect();
+            };
+
+            const handleCheckout = (event) => {
+                const target = event.target;
+                if (target.classList.contains('checkout-btn')) {
+                    const index = parseInt(target.dataset.index);
+                    const session = sessions.splice(index, 1)[0];
+                    const gameName = session.gameName;
+                    const checkOutTime = new Date().toISOString();
+                    const checkinDate = new Date(session.checkInTime);
+                    const checkoutDate = new Date(checkOutTime);
+                    const durationMs = checkoutDate - checkinDate;
+                    const durationMinutes = Math.round(durationMs / 60000);
+                    
+                    const completedSession = {
+                        studentId: session.studentId,
+                        gameName: session.gameName,
+                        checkInTime: session.checkInTime,
+                        checkOutTime: checkOutTime,
+                        duration: durationMinutes
+                    };
+                    gameHistory.unshift(completedSession);
+
+                    modalContent.innerHTML = `
+                        <p><span class="font-semibold">Student ID:</span> ${session.studentId}</p>
+                        <p><span class="font-semibold">Game:</span> ${session.gameName}</p>
+                        <p><span class="font-semibold">Check-in:</span> ${checkinDate.toLocaleString()}</p>
+                        <p><span class="font-semibold">Check-out:</span> ${checkoutDate.toLocaleString()}</p>
+                        <p><span class="font-semibold">Total Duration:</span> ${durationMinutes} minutes</p>
+                    `;
+                    summaryModal.classList.remove('hidden');
+
+                    const waitlistIndex = waitlist.findIndex(item => item.gameName === gameName);
+                    if (waitlistIndex !== -1) {
+                        const nextStudent = waitlist.splice(waitlistIndex, 1)[0];
+                        const newSession = {
+                            studentId: nextStudent.studentId,
+                            gameName: nextStudent.gameName,
+                            checkInTime: new Date().toISOString()
+                        };
+                        sessions.push(newSession);
+                        waitlistMessage.textContent = `A game has become available. Student ID ${nextStudent.studentId} has been automatically checked in for ${nextStudent.gameName}.`;
+                        waitlistModal.classList.remove('hidden');
+                    } else {
+                        gameInstances[gameName]++;
+                    }
+                    
+                    saveGameInstances();
+                    saveSessions();
+                    saveWaitlist();
+                    saveHistory();
+                    renderSessions();
+                    renderHistory();
+                    renderWaitlist();
+                    updateGameSelect();
+                }
+            };
+
+            const handleCloseModal = () => {
+                summaryModal.classList.add('hidden');
+            };
+            
+            const handleCloseWaitlistModal = () => {
+                waitlistModal.classList.add('hidden');
+            };
+
+            checkinBtn.addEventListener('click', handleCheckin);
+            sessionTableBody.addEventListener('click', handleCheckout);
+            closeModalBtn.addEventListener('click', handleCloseModal);
+            closeWaitlistModalBtn.addEventListener('click', handleCloseWaitlistModal);
+
+            populateGameSelect();
+            renderSessions();
+            renderWaitlist();
+            renderHistory();
+        });
+    </script>
+
+</body>
+</html>
